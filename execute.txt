@@ -1,0 +1,118 @@
+# Ubuntu Execution Commands for AQM Bufferbloat Analysis
+# Run these commands in order on Ubuntu after copying updated files
+
+# =============================================================================
+# COMMAND 1: List result directories and JSON files
+# =============================================================================
+# Purpose: Verify the simulation output structure before analysis
+ls -la results/
+find results/ -name "*.json" -type f | head -20
+
+# =============================================================================
+# COMMAND 2: Run analysis and show CSV summary with fallback paths
+# =============================================================================
+# Purpose: Generate aggregated statistics and verify CSV output
+# Handles case where CSV might not exist yet (first run)
+cd /home/koush/ns3-dev  # Adjust path as needed
+python3 analyze_results.py results/ --output-dir analysis_output 2>&1 | tee analysis.log
+
+# Show CSV if generated (try both possible locations)
+if [ -f "analysis_output/summary.csv" ]; then
+    echo "=== summary.csv ==="
+    cat analysis_output/summary.csv
+elif [ -f "results/summary.csv" ]; then
+    echo "=== results/summary.csv ==="
+    cat results/summary.csv
+else
+    echo "No summary.csv found yet - check analysis.log for errors"
+fi
+
+# =============================================================================
+# COMMAND 3: Per-qdisc/test/seed breakdown with auto-detection of columns
+# =============================================================================
+# Purpose: Detailed per-seed values to check for seed variation (RNG issue)
+# Auto-detects column names since they may vary
+python3 << 'PYEOF'
+import pandas as pd
+import glob
+import os
+
+# Find the CSV
+csv_paths = [
+    "analysis_output/summary.csv",
+    "results/summary.csv",
+    "summary.csv"
+]
+csv_file = None
+for p in csv_paths:
+    if os.path.exists(p):
+        csv_file = p
+        break
+
+if not csv_file:
+    print("ERROR: No summary.csv found. Run Command 2 first.")
+    exit(1)
+
+df = pd.read_csv(csv_file)
+print(f"Loaded {csv_file} with {len(df)} rows")
+print(f"Columns: {list(df.columns)}")
+print()
+
+# Auto-detect key columns
+qdisc_col = next((c for c in df.columns if 'qdisc' in c.lower() or 'queue' in c.lower()), df.columns[0])
+test_col = next((c for c in df.columns if 'test' in c.lower()), df.columns[1] if len(df.columns) > 1 else df.columns[0])
+seed_col = next((c for c in df.columns if 'seed' in c.lower() or 'run' in c.lower()), None)
+throughput_col = next((c for c in df.columns if 'throughput' in c.lower() or 'tp' in c.lower()), None)
+latency_col = next((c for c in df.columns if 'latency' in c.lower() or 'rtt' in c.lower() or 'delay' in c.lower()), None)
+jfi_flow_col = next((c for c in df.columns if 'jfi' in c.lower() and 'flow' in c.lower()), None)
+jfi_client_col = next((c for c in df.columns if 'jfi' in c.lower() and 'client' in c.lower()), None)
+
+print(f"Detected columns:")
+print(f"  qdisc: {qdisc_col}")
+print(f"  test: {test_col}")
+print(f"  seed: {seed_col}")
+print(f"  throughput: {throughput_col}")
+print(f"  latency: {latency_col}")
+print(f"  jfi_flow: {jfi_flow_col}")
+print(f"  jfi_client: {jfi_client_col}")
+print()
+
+# Show per-seed breakdown for each qdisc/test combo
+if seed_col:
+    for qdisc in sorted(df[qdisc_col].unique()):
+        for test in sorted(df[test_col].unique()):
+            subset = df[(df[qdisc_col] == qdisc) & (df[test_col] == test)]
+            if len(subset) == 0:
+                continue
+            print(f"\n=== {qdisc} | {test} ===")
+            cols_to_show = [seed_col]
+            if throughput_col: cols_to_show.append(throughput_col)
+            if latency_col: cols_to_show.append(latency_col)
+            if jfi_flow_col: cols_to_show.append(jfi_flow_col)
+            if jfi_client_col: cols_to_show.append(jfi_client_col)
+            print(subset[cols_to_show].to_string(index=False))
+
+            # Check seed variation (if all seeds identical, RNG may be broken)
+            if throughput_col and len(subset) > 1:
+                tp_vals = subset[throughput_col].dropna()
+                if tp_vals.nunique() == 1:
+                    print(f"  ⚠️  WARNING: All {len(tp_vals)} seeds have identical throughput = {tp_vals.iloc[0]}")
+                else:
+                    print(f"  ✓ Seed variation: throughput range = {tp_vals.min():.2f} - {tp_vals.max():.2f}")
+else:
+    print("No seed column detected - cannot check per-seed variation")
+
+PYEOF
+
+# =============================================================================
+# COMMAND 4: Check simulation parameters from source code
+# =============================================================================
+# Purpose: Verify key simulation constants match expectations
+echo "=== Simulation Parameters ==="
+grep -n "bottleneck\|Bandwidth\|Delay\|QueueSize\|MaxSize" aqm-bufferbloat-simulation.cc | head -20
+echo ""
+echo "=== Queue Disc TypeId Strings ==="
+grep -n "TypeId\|QueueDisc" aqm-bufferbloat-simulation.cc | head -20
+echo ""
+echo "=== FlentApplication Test Names ==="
+grep -n "TestName\|tcp_upload\|tcp_download\|rrul" aqm-bufferbloat-simulation.cc | head -20
