@@ -1,0 +1,413 @@
+Test started at: Mon Nov  2 12:01:25 AM IST 2026
+
+Building simulation...
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+Finished executing the following commands:
+/usr/bin/cmake --build /home/koushik/ns3-work/ns-3-dev/cmake-cache -j 3
+[0;32mBuild succeeded[0m
+
+==========================================
+Running: QueueDisc=PfifoFast Test=rrul Seed=1
+==========================================
+[0;31mRun failed (exit code 1)[0m
+[1;33mStandard output:[0m
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+  [0;31mJSON file MISSING[0m in results_test_all/PfifoFast_rrul_s1
+
+==========================================
+Running: QueueDisc=FqCoDel Test=rrul Seed=1
+==========================================
+[0;31mRun failed (exit code 1)[0m
+[1;33mStandard output:[0m
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+  [0;31mJSON file MISSING[0m in results_test_all/FqCoDel_rrul_s1
+
+==========================================
+Running: QueueDisc=FqPie Test=rrul Seed=1
+==========================================
+[0;31mRun failed (exit code 1)[0m
+[1;33mStandard output:[0m
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+  [0;31mJSON file MISSING[0m in results_test_all/FqPie_rrul_s1
+
+==========================================
+Running: QueueDisc=FqCobalt Test=rrul Seed=1
+==========================================
+[0;31mRun failed (exit code 1)[0m
+[1;33mStandard output:[0m
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o
+FAILED: scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o 
+/usr/bin/ccache /usr/bin/c++ -DHAVE_PACKET_H -DNS3_ASSERT_ENABLE -DNS3_BUILD_PROFILE_DEBUG -DNS3_LOG_ENABLE -DPROJECT_SOURCE_PATH=\"/home/koushik/ns3-work/ns-3-dev\" -DRAW_SOCK_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-raw-sock-creator-default\" -DSTACKTRACE_LIBRARY_IS_LINKED=1 -DTAP_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/tap-bridge/ns3-dev-tap-creator-default\" -DTAP_DEV_CREATOR=\"/home/koushik/ns3-work/ns-3-dev/build/src/fd-net-device/ns3-dev-tap-device-creator-default\" -D__LINUX__ -I/home/koushik/ns3-work/ns-3-dev/build/include -Os -g -DNDEBUG -std=c++23 -fPIE   -fno-semantic-interposition -fdiagnostics-color=always -Wall -Wpedantic -MD -MT scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -MF scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o.d -o scratch/CMakeFiles/scratch_aqm-bufferbloat-simulation.dir/aqm-bufferbloat-simulation.cc.o -c /home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In function ‘ns3::Ptr<ns3::QueueDisc> InstallQueueDiscOnDevice(ns3::Ptr<ns3::NetDevice>, const std::string&, bool)’:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:134:12: warning: unused variable ‘handle’ [-Wunused-variable]
+  134 |   uint16_t handle = tch.SetRootQueueDisc(typeId);
+      |            ^~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc: In lambda function:
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:415:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesEnqueued’
+  415 |     std::cout << "  Total enqueued:   " << st.m_packetsEnqueued << " packets (" << st.m_bytesEnqueued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:416:87: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDequeued’
+  416 |     std::cout << "  Total dequeued:   " << st.m_packetsDequeued << " packets (" << st.m_bytesDequeued << " bytes)" << std::endl;
+      |                                                                                       ^~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:47: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                               ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:417:86: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_bytesDropped’
+  417 |     std::cout << "  Total dropped:    " << st.m_packetsDropped << " packets (" << st.m_bytesDropped << " bytes)" << std::endl;
+      |                                                                                      ^~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:418:12: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_packetsDropped’
+  418 |     if (st.m_packetsDropped > 0) {
+      |            ^~~~~~~~~~~~~~~~
+/home/koushik/ns3-work/ns-3-dev/scratch/aqm-bufferbloat-simulation.cc:420:34: error: ‘struct ns3::QueueDisc::Stats’ has no member named ‘m_drops’
+  420 |       for (const auto& drop : st.m_drops) {
+      |                                  ^~~~~~~
+ninja: build stopped: subcommand failed.
+  [0;31mJSON file MISSING[0m in results_test_all/FqCobalt_rrul_s1
+
+==========================================
+SUMMARY REPORT
+==========================================
+
+Checking for identical results across queue discs...
+[1;33mWARNING: All four queue discs produced IDENTICAL enqueued/dequeued/dropped totals![0m
+[1;33mThis may indicate the AQM is not being applied correctly.[0m
+
+Per-Queue-Disc Results:
+
+QueueDisc    Status     Avg RTT (ms)    Max RTT (ms)    Enqueued        Dequeued        Dropped      JSON Size    JSON Status  
+PfifoFast    FAILED (exit code 1) N/A             N/A             0               0               0            N/A          MISSING      
+FqCoDel      FAILED (exit code 1) N/A             N/A             0               0               0            N/A          MISSING      
+FqPie        FAILED (exit code 1) N/A             N/A             0               0               0            N/A          MISSING      
+FqCobalt     FAILED (exit code 1) N/A             N/A             0               0               0            N/A          MISSING      
+
+--- PfifoFast ---
+  Status: FAILED (exit code 1)
+  Avg ICMP RTT: N/A ms
+  Max RTT: N/A ms
+  Total Enqueued: 0
+  Total Dequeued: 0
+  Total Dropped: 0
+  JSON File: MISSING
+  JSON Size: N/A
+
+--- FqCoDel ---
+  Status: FAILED (exit code 1)
+  Avg ICMP RTT: N/A ms
+  Max RTT: N/A ms
+  Total Enqueued: 0
+  Total Dequeued: 0
+  Total Dropped: 0
+  JSON File: MISSING
+  JSON Size: N/A
+
+--- FqPie ---
+  Status: FAILED (exit code 1)
+  Avg ICMP RTT: N/A ms
+  Max RTT: N/A ms
+  Total Enqueued: 0
+  Total Dequeued: 0
+  Total Dropped: 0
+  JSON File: MISSING
+  JSON Size: N/A
+
+--- FqCobalt ---
+  Status: FAILED (exit code 1)
+  Avg ICMP RTT: N/A ms
+  Max RTT: N/A ms
+  Total Enqueued: 0
+  Total Dequeued: 0
+  Total Dropped: 0
+  JSON File: MISSING
+  JSON Size: N/A
+
+==========================================
+ISSUES DETECTED
+==========================================
+[0;31mFAILURE: PfifoFast run failed - FAILED (exit code 1)[0m
+[0;31mMISSING JSON: PfifoFast - no Flent JSON output file found[0m
+[0;31mFAILURE: FqCoDel run failed - FAILED (exit code 1)[0m
+[0;31mMISSING JSON: FqCoDel - no Flent JSON output file found[0m
+[0;31mFAILURE: FqPie run failed - FAILED (exit code 1)[0m
+[0;31mMISSING JSON: FqPie - no Flent JSON output file found[0m
+[0;31mFAILURE: FqCobalt run failed - FAILED (exit code 1)[0m
+[0;31mMISSING JSON: FqCobalt - no Flent JSON output file found[0m
+[0;31mTotal issues: 8[0m
+
+Test completed at: Mon Nov  2 12:01:48 AM IST 2026
+Report saved to: results_test_all/report.txt
+==========================================

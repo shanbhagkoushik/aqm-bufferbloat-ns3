@@ -1,0 +1,457 @@
+
+======================================================================
+CHECK: FluentApplication TypeId registration
+COMMAND: grep -n "TypeId.*FlentApplication" src/applications/model/flent-application.cc
+======================================================================
+
+61:        TypeId("ns3::FlentApplication")
+
+
+======================================================================
+CHECK: FluentApplication AddAttribute calls (attribute names)
+COMMAND: grep -n "AddAttribute" src/applications/model/flent-application.cc
+======================================================================
+
+65:            .AddAttribute("TestName",
+70:            .AddAttribute("Length",
+75:            .AddAttribute("HostAddress",
+80:            .AddAttribute("LocalBindAddress",
+85:            .AddAttribute("ImageText",
+90:            .AddAttribute("OutputFilename",
+98:            .AddAttribute("T0",
+107:            .AddAttribute("UseWallClockT0",
+114:            .AddAttribute("StepSize",
+
+
+======================================================================
+CHECK: FluentApplication header file location
+COMMAND: find . -name "flent-application.h" -type f
+======================================================================
+
+./src/applications/model/flent-application.h
+./build/include/ns3/flent-application.h
+
+
+======================================================================
+CHECK: FluentApplication ProcessRawValues method
+COMMAND: grep -n "ProcessRawValues" src/applications/model/flent-application.cc
+======================================================================
+
+450:FlentApplication::ProcessRawValues()
+1065:    ProcessRawValues();
+
+
+======================================================================
+CHECK: FluentApplication series/flow names in JSON output
+COMMAND: grep -n -E "(TCP upload|TCP download|UDP ping)" src/applications/model/flent-application.cc
+======================================================================
+
+643:        m_output->json["results"]["TCP upload"] = nlohmann::json::array();
+644:        m_output->json["raw_values"]["TCP upload"] = nlohmann::json::array();
+649:        m_output->json["raw_values"]["TCP upload"].push_back(data);
+656:                            "TCP upload",
+681:        m_output->json["results"]["TCP download"] = nlohmann::json::array();
+682:        m_output->json["raw_values"]["TCP download"] = nlohmann::json::array();
+687:        m_output->json["raw_values"]["TCP download"].push_back(data);
+691:                            "TCP download",
+794:        m_output->json["results"]["TCP download BE"] = nlohmann::json::array();
+795:        m_output->json["raw_values"]["TCP download BE"] = nlohmann::json::array();
+800:        m_output->json["raw_values"]["TCP download BE"].push_back(data);
+804:                            "TCP download BE",
+827:        m_output->json["results"]["TCP upload BE"] = nlohmann::json::array();
+828:        m_output->json["raw_values"]["TCP upload BE"] = nlohmann::json::array();
+833:        m_output->json["raw_values"]["TCP upload BE"].push_back(data_up);
+840:                            "TCP upload BE",
+865:        m_output->json["results"]["TCP download BK"] = nlohmann::json::array();
+866:        m_output->json["raw_values"]["TCP download BK"] = nlohmann::json::array();
+871:        m_output->json["raw_values"]["TCP download BK"].push_back(data2);
+875:                            "TCP download BK",
+897:        m_output->json["results"]["TCP upload BK"] = nlohmann::json::array();
+898:        m_output->json["raw_values"]["TCP upload BK"] = nlohmann::json::array();
+903:        m_output->json["raw_values"]["TCP upload BK"].push_back(data_up2);
+910:                            "TCP upload BK",
+934:        m_output->json["results"]["TCP download CS5"] = nlohmann::json::array();
+935:        m_output->json["raw_values"]["TCP download CS5"] = nlohmann::json::array();
+940:        m_output->json["raw_values"]["TCP download CS5"].push_back(data3);
+944:                            "TCP download CS5",
+966:        m_output->json["results"]["TCP upload CS5"] = nlohmann::json::array();
+967:        m_output->json["raw_values"]["TCP upload CS5"] = nlohmann::json::array();
+972:        m_output->json["raw_values"]["TCP upload CS5"].push_back(data_up3);
+979:                            "TCP upload CS5",
+1002:        m_output->json["results"]["TCP download EF"] = nlohmann::json::array();
+1003:        m_output->json["raw_values"]["TCP download EF"] = nlohmann::json::array();
+1008:        m_output->json["raw_values"]["TCP download EF"].push_back(data4);
+1012:                            "TCP download EF",
+1034:        m_output->json["results"]["TCP upload EF"] = nlohmann::json::array();
+1035:        m_output->json["raw_values"]["TCP upload EF"] = nlohmann::json::array();
+1040:        m_output->json["raw_values"]["TCP upload EF"].push_back(data_up4);
+1047:                            "TCP upload EF",
+
+
+======================================================================
+CHECK: Queue disc header files (all)
+COMMAND: find . -name "*queue-disc*.h" -type f | sort
+======================================================================
+
+./build/include/ns3/arp-queue-disc-item.h
+./build/include/ns3/cobalt-queue-disc.h
+./build/include/ns3/codel-queue-disc.h
+./build/include/ns3/fifo-queue-disc.h
+./build/include/ns3/fq-cobalt-queue-disc.h
+./build/include/ns3/fq-codel-queue-disc.h
+./build/include/ns3/fq-pie-queue-disc.h
+./build/include/ns3/ipv4-queue-disc-item.h
+./build/include/ns3/ipv6-queue-disc-item.h
+./build/include/ns3/mq-queue-disc.h
+./build/include/ns3/pfifo-fast-queue-disc.h
+./build/include/ns3/pie-queue-disc.h
+./build/include/ns3/prio-queue-disc.h
+./build/include/ns3/queue-disc-container.h
+./build/include/ns3/queue-disc.h
+./build/include/ns3/red-queue-disc.h
+./build/include/ns3/tbf-queue-disc.h
+./src/internet/model/arp-queue-disc-item.h
+./src/internet/model/ipv4-queue-disc-item.h
+./src/internet/model/ipv6-queue-disc-item.h
+./src/traffic-control/helper/queue-disc-container.h
+./src/traffic-control/model/cobalt-queue-disc.h
+./src/traffic-control/model/codel-queue-disc.h
+./src/traffic-control/model/fifo-queue-disc.h
+./src/traffic-control/model/fq-cobalt-queue-disc.h
+./src/traffic-control/model/fq-codel-queue-disc.h
+./src/traffic-control/model/fq-pie-queue-disc.h
+./src/traffic-control/model/mq-queue-disc.h
+./src/traffic-control/model/pfifo-fast-queue-disc.h
+./src/traffic-control/model/pie-queue-disc.h
+./src/traffic-control/model/prio-queue-disc.h
+./src/traffic-control/model/queue-disc.h
+./src/traffic-control/model/red-queue-disc.h
+./src/traffic-control/model/tbf-queue-disc.h
+
+
+======================================================================
+CHECK: Queue disc header files (fq-codel, fq-pie, fq-cobalt, pfifo-fast)
+COMMAND: find . -name "*queue-disc*.h" -type f | grep -E "(fq-codel|fq-pie|fq-cobalt|pfifo-fast)"
+======================================================================
+
+./src/traffic-control/model/fq-pie-queue-disc.h
+./src/traffic-control/model/fq-codel-queue-disc.h
+./src/traffic-control/model/fq-cobalt-queue-disc.h
+./src/traffic-control/model/pfifo-fast-queue-disc.h
+./build/include/ns3/fq-pie-queue-disc.h
+./build/include/ns3/fq-codel-queue-disc.h
+./build/include/ns3/fq-cobalt-queue-disc.h
+./build/include/ns3/pfifo-fast-queue-disc.h
+
+
+======================================================================
+CHECK: PfifoFastQueueDisc class definition
+COMMAND: grep -rn "class PfifoFastQueueDisc" src/traffic-control/
+======================================================================
+
+src/traffic-control/test/pfifo-fast-queue-disc-test-suite.cc:27:class PfifoFastQueueDiscTosPrioritization : public TestCase
+src/traffic-control/test/pfifo-fast-queue-disc-test-suite.cc:117:class PfifoFastQueueDiscDscpPrioritization : public TestCase
+src/traffic-control/test/pfifo-fast-queue-disc-test-suite.cc:212:class PfifoFastQueueDiscOverflow : public TestCase
+src/traffic-control/test/pfifo-fast-queue-disc-test-suite.cc:310:class PfifoFastQueueDiscNoPriority : public TestCase
+src/traffic-control/test/pfifo-fast-queue-disc-test-suite.cc:382:class PfifoFastQueueDiscTestSuite : public TestSuite
+src/traffic-control/model/pfifo-fast-queue-disc.h:38:class PfifoFastQueueDisc : public QueueDisc
+
+
+======================================================================
+CHECK: FqCoDelQueueDisc class definition
+COMMAND: grep -rn "class FqCoDelQueueDisc" src/traffic-control/
+======================================================================
+
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:99:class FqCoDelQueueDiscNoSuitableFilter : public TestCase
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:157:class FqCoDelQueueDiscIPFlowsSeparationAndPacketLimit : public TestCase
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:252:class FqCoDelQueueDiscDeficit : public TestCase
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:478:class FqCoDelQueueDiscTCPFlowsSeparation : public TestCase
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:603:class FqCoDelQueueDiscUDPFlowsSeparation : public TestCase
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:731:class FqCoDelQueueDiscECNMarking : public TestCase
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:1367:class FqCoDelQueueDiscSetLinearProbing : public TestCase
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:1487:class FqCoDelQueueDiscL4sMode : public TestCase
+src/traffic-control/test/fq-codel-queue-disc-test-suite.cc:1753:class FqCoDelQueueDiscTestSuite : public TestSuite
+src/traffic-control/model/fq-codel-queue-disc.h:103:class FqCoDelQueueDisc : public QueueDisc
+
+
+======================================================================
+CHECK: FqPieQueueDisc class definition
+COMMAND: grep -rn "class FqPieQueueDisc" src/traffic-control/
+======================================================================
+
+src/traffic-control/test/fq-pie-queue-disc-test-suite.cc:106:class FqPieQueueDiscNoSuitableFilter : public TestCase
+src/traffic-control/test/fq-pie-queue-disc-test-suite.cc:164:class FqPieQueueDiscIPFlowsSeparationAndPacketLimit : public TestCase
+src/traffic-control/test/fq-pie-queue-disc-test-suite.cc:258:class FqPieQueueDiscDeficit : public TestCase
+src/traffic-control/test/fq-pie-queue-disc-test-suite.cc:484:class FqPieQueueDiscTCPFlowsSeparation : public TestCase
+src/traffic-control/test/fq-pie-queue-disc-test-suite.cc:609:class FqPieQueueDiscUDPFlowsSeparation : public TestCase
+src/traffic-control/test/fq-pie-queue-disc-test-suite.cc:755:class FqPieQueueDiscSetLinearProbing : public TestCase
+src/traffic-control/test/fq-pie-queue-disc-test-suite.cc:881:class FqPieQueueDiscL4sMode : public TestCase
+src/traffic-control/test/fq-pie-queue-disc-test-suite.cc:1145:class FqPieQueueDiscTestSuite : public TestSuite
+src/traffic-control/model/fq-pie-queue-disc.h:108:class FqPieQueueDisc : public QueueDisc
+
+
+======================================================================
+CHECK: FqCobaltQueueDisc class definition
+COMMAND: grep -rn "class FqCobaltQueueDisc" src/traffic-control/
+======================================================================
+
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:101:class FqCobaltQueueDiscNoSuitableFilter : public TestCase
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:159:class FqCobaltQueueDiscIPFlowsSeparationAndPacketLimit : public TestCase
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:255:class FqCobaltQueueDiscDeficit : public TestCase
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:481:class FqCobaltQueueDiscTCPFlowsSeparation : public TestCase
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:606:class FqCobaltQueueDiscUDPFlowsSeparation : public TestCase
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:746:class FqCobaltQueueDiscEcnMarking : public TestCase
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:1303:class FqCobaltQueueDiscSetLinearProbing : public TestCase
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:1431:class FqCobaltQueueDiscL4sMode : public TestCase
+src/traffic-control/test/fq-cobalt-queue-disc-test-suite.cc:1703:class FqCobaltQueueDiscTestSuite : public TestSuite
+src/traffic-control/model/fq-cobalt-queue-disc.h:109:class FqCobaltQueueDisc : public QueueDisc
+
+
+======================================================================
+CHECK: QueueDisc GetNPackets method
+COMMAND: grep -rn "GetNPackets" src/traffic-control/model/*.cc src/traffic-control/model/*.h
+======================================================================
+
+src/traffic-control/model/cobalt-queue-disc.cc:283:    NS_LOG_LOGIC("Number packets " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/cobalt-queue-disc.cc:340:    NS_LOG_LOGIC("Number packets " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/cobalt-queue-disc.cc:368:        NS_LOG_LOGIC("Number packets remaining " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/codel-queue-disc.cc:180:    NS_LOG_LOGIC("Number packets " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/codel-queue-disc.cc:271:    NS_LOG_LOGIC("Number packets remaining " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/codel-queue-disc.cc:322:                    NS_LOG_LOGIC("Number packets remaining " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/codel-queue-disc.cc:367:                    NS_LOG_LOGIC("Number packets remaining " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/fifo-queue-disc.cc:66:    NS_LOG_LOGIC("Number packets " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/pfifo-fast-queue-disc.cc:85:    NS_LOG_LOGIC("Number packets band " << band << ": " << GetInternalQueue(band)->GetNPackets());
+src/traffic-control/model/pfifo-fast-queue-disc.cc:102:            NS_LOG_LOGIC("Number packets band " << i << ": " << GetInternalQueue(i)->GetNPackets());
+src/traffic-control/model/pfifo-fast-queue-disc.cc:123:            NS_LOG_LOGIC("Number packets band " << i << ": " << GetInternalQueue(i)->GetNPackets());
+src/traffic-control/model/pie-queue-disc.cc:243:    NS_LOG_LOGIC("\t packetsInQueue  " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/prio-queue-disc.cc:133:                                        << GetQueueDiscClass(band)->GetQueueDisc()->GetNPackets());
+src/traffic-control/model/prio-queue-disc.cc:151:                         << i << ": " << GetQueueDiscClass(i)->GetQueueDisc()->GetNPackets());
+src/traffic-control/model/prio-queue-disc.cc:173:                         << i << ": " << GetQueueDiscClass(i)->GetQueueDisc()->GetNPackets());
+src/traffic-control/model/queue-disc.cc:421:QueueDisc::GetNPackets() const
+src/traffic-control/model/queue-disc.cc:1093:        GetNPackets() == 0 ||
+src/traffic-control/model/red-queue-disc.cc:361:    NS_LOG_DEBUG("\t packetsInQueue  " << GetInternalQueue(0)->GetNPackets() << "\tQavg "
+src/traffic-control/model/red-queue-disc.cc:431:    NS_LOG_LOGIC("Number packets " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/red-queue-disc.cc:822:        NS_LOG_LOGIC("Number packets " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/red-queue-disc.cc:841:    NS_LOG_LOGIC("Number packets " << GetInternalQueue(0)->GetNPackets());
+src/traffic-control/model/tbf-queue-disc.cc:181:    NS_LOG_LOGIC("Current queue size: " << GetNPackets() << " packets, " << GetNBytes()
+src/traffic-control/model/tbf-queue-disc.cc:243:            NS_LOG_LOGIC("Current queue size: " << GetNPackets() << " packets, " << GetNBytes()
+src/traffic-control/model/queue-disc.h:292:    uint32_t GetNPackets() const;
+
+
+======================================================================
+CHECK: QueueDisc GetNDrops method
+COMMAND: grep -rn "GetNDrops" src/traffic-control/model/*.cc src/traffic-control/model/*.h
+======================================================================
+
+
+
+======================================================================
+CHECK: QueueDisc Drop trace source
+COMMAND: grep -rn "TraceSourceAccessor.*Drop" src/traffic-control/model/*.cc src/traffic-control/model/*.h
+======================================================================
+
+src/traffic-control/model/queue-disc.cc:278:                            MakeTraceSourceAccessor(&QueueDisc::m_traceDrop),
+src/traffic-control/model/queue-disc.cc:282:                            MakeTraceSourceAccessor(&QueueDisc::m_traceDropBeforeEnqueue),
+src/traffic-control/model/queue-disc.cc:286:                            MakeTraceSourceAccessor(&QueueDisc::m_traceDropAfterDequeue),
+
+
+======================================================================
+CHECK: All Drop trace sources in traffic-control
+COMMAND: grep -rn "\"Drop\"" src/traffic-control/model/*.cc src/traffic-control/model/*.h
+======================================================================
+
+src/traffic-control/model/queue-disc.cc:276:            .AddTraceSource("Drop",
+
+
+======================================================================
+CHECK: TrafficControlHelper SetRootQueueDisc usage examples
+COMMAND: grep -rn "SetRootQueueDisc" src/traffic-control/helper/*.cc src/traffic-control/helper/*.h
+======================================================================
+
+src/traffic-control/helper/traffic-control-helper.cc:105:        helper.SetRootQueueDisc("ns3::FqCoDelQueueDisc");
+src/traffic-control/helper/traffic-control-helper.cc:109:        uint16_t handle = helper.SetRootQueueDisc("ns3::MqQueueDisc");
+src/traffic-control/helper/traffic-control-helper.cc:117:TrafficControlHelper::DoSetRootQueueDisc(ObjectFactory factory)
+src/traffic-control/helper/traffic-control-helper.cc:214:        tc->SetRootQueueDiscOnDevice(d, m_queueDiscs[0]);
+src/traffic-control/helper/traffic-control-helper.h:141:    uint16_t SetRootQueueDisc(const std::string& type, Args&&... args);
+src/traffic-control/helper/traffic-control-helper.h:300:     * Actual implementation of the SetRootQueueDisc method.
+src/traffic-control/helper/traffic-control-helper.h:305:    uint16_t DoSetRootQueueDisc(ObjectFactory factory);
+src/traffic-control/helper/traffic-control-helper.h:375:TrafficControlHelper::SetRootQueueDisc(const std::string& type, Args&&... args)
+src/traffic-control/helper/traffic-control-helper.h:377:    return DoSetRootQueueDisc(ObjectFactory(type, args...));
+
+
+======================================================================
+CHECK: TrafficControlHelper AddInternalQueues usage examples
+COMMAND: grep -rn "AddInternalQueues" src/traffic-control/helper/*.cc src/traffic-control/helper/*.h
+======================================================================
+
+src/traffic-control/helper/traffic-control-helper.cc:127:TrafficControlHelper::DoAddInternalQueues(uint16_t handle, uint16_t count, ObjectFactory factory)
+src/traffic-control/helper/traffic-control-helper.h:154:    void AddInternalQueues(uint16_t handle, uint16_t count, std::string type, Args&&... args);
+src/traffic-control/helper/traffic-control-helper.h:308:     * Actual implementation of the AddInternalQueues method.
+src/traffic-control/helper/traffic-control-helper.h:314:    void DoAddInternalQueues(uint16_t handle, uint16_t count, ObjectFactory factory);
+src/traffic-control/helper/traffic-control-helper.h:382:TrafficControlHelper::AddInternalQueues(uint16_t handle,
+src/traffic-control/helper/traffic-control-helper.h:388:    DoAddInternalQueues(handle, count, ObjectFactory(type, args...));
+
+
+======================================================================
+CHECK: QueueSize constructor (PACKETS)
+COMMAND: grep -rn "QueueSize(QueueSizeUnit::PACKETS" src/traffic-control/ src/network/
+======================================================================
+
+src/traffic-control/test/fifo-queue-disc-test-suite.cc:200:        factory.Set("MaxSize", QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, numPackets)));
+src/traffic-control/test/fifo-queue-disc-test-suite.cc:232:                                     QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, numPackets))),
+src/traffic-control/examples/codel-vs-pfifo-asymmetric.cc:368:                       QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, queueSize)));
+src/traffic-control/examples/codel-vs-pfifo-asymmetric.cc:370:                       QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, queueSize)));
+src/traffic-control/examples/codel-vs-pfifo-basic-test.cc:139:                       QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, queueSize)));
+src/traffic-control/examples/pfifo-vs-red.cc:64:                       QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, maxPackets)));
+src/traffic-control/examples/pfifo-vs-red.cc:70:            QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, queueDiscLimitPackets)));
+src/traffic-control/examples/pfifo-vs-red.cc:73:            QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, queueDiscLimitPackets)));
+src/traffic-control/examples/red-vs-ared.cc:72:            QueueSizeValue(QueueSize(QueueSizeUnit::PACKETS, queueDiscLimitPackets)));
+src/traffic-control/model/queue-disc.cc:510:        return QueueSize(QueueSizeUnit::PACKETS, m_nPackets);
+src/network/utils/queue.cc:53:    m_maxSize = QueueSize(QueueSizeUnit::PACKETS, std::numeric_limits<uint32_t>::max());
+src/network/utils/queue.cc:101:        return QueueSize(QueueSizeUnit::PACKETS, m_nPackets);
+
+
+======================================================================
+CHECK: QueueSize string parsing (1000p)
+COMMAND: grep -rn "QueueSize(\"1000p\")\|QueueSize(\"[0-9]*p\")" src/
+======================================================================
+
+src/applications/test/flent-application-test-suite.cc:181:    Config::SetDefault("ns3::FqCoDelQueueDisc::MaxSize", QueueSizeValue(QueueSize("200p")));
+src/applications/test/flent-application-test-suite.cc:357:    Config::SetDefault("ns3::FqCoDelQueueDisc::MaxSize", QueueSizeValue(QueueSize("200p")));
+src/applications/test/flent-application-test-suite.cc:509:    Config::SetDefault("ns3::FqCoDelQueueDisc::MaxSize", QueueSizeValue(QueueSize("200p")));
+src/applications/test/flent-application-test-suite.cc:663:    Config::SetDefault("ns3::FqCoDelQueueDisc::MaxSize", QueueSizeValue(QueueSize("200p")));
+src/applications/examples/flent-example.cc:129:    Config::SetDefault("ns3::FqCoDelQueueDisc::MaxSize", QueueSizeValue(QueueSize("200p")));
+src/network/utils/drop-tail-queue.h:68:                          QueueSizeValue(QueueSize("100p")),
+src/traffic-control/examples/red-tests.cc:412:        queue->SetMaxSize(QueueSize("1000p"));
+src/traffic-control/examples/fqcodel-l4s-example.cc:729:    p2p.SetQueue("ns3::DropTailQueue", "MaxSize", QueueSizeValue(QueueSize("3p")));
+src/traffic-control/model/fq-cobalt-queue-disc.cc:130:                          QueueSizeValue(QueueSize("10240p")),
+src/traffic-control/model/pfifo-fast-queue-disc.cc:35:                          QueueSizeValue(QueueSize("1000p")),
+src/traffic-control/model/red-queue-disc.cc:125:                          QueueSizeValue(QueueSize("25p")),
+src/traffic-control/model/fq-codel-queue-disc.cc:124:                          QueueSizeValue(QueueSize("10240p")),
+src/traffic-control/model/queue-disc.cc:310:      m_maxSize(QueueSize("1p")), // to avoid that setting the mode at construction time is ignored
+src/traffic-control/model/fifo-queue-disc.cc:32:                          QueueSizeValue(QueueSize("1000p")),
+src/traffic-control/model/pie-queue-disc.cc:68:                          QueueSizeValue(QueueSize("25p")),
+src/traffic-control/model/fq-pie-queue-disc.cc:159:                          QueueSizeValue(QueueSize("10240p")),
+src/traffic-control/model/tbf-queue-disc.cc:46:                          QueueSizeValue(QueueSize("1000p")),
+src/wifi/test/wifi-issue-211-test-suite.cc:129:    Config::SetDefault("ns3::WifiMacQueue::MaxSize", QueueSizeValue(QueueSize("50p")));
+src/wifi/test/wifi-mac-queue-test.cc:48:    wifiMacQueue->SetMaxSize(QueueSize("5p"));
+src/wifi/model/wifi-mac-queue.cc:40:                          QueueSizeValue(QueueSize("500p")),
+
+
+======================================================================
+CHECK: SeedManager::SetSeed
+COMMAND: grep -rn "SetSeed" src/core/model/seed-manager.cc
+======================================================================
+
+grep: src/core/model/seed-manager.cc: No such file or directory
+
+
+======================================================================
+CHECK: SeedManager::SetRun
+COMMAND: grep -rn "SetRun" src/core/model/seed-manager.cc
+======================================================================
+
+grep: src/core/model/seed-manager.cc: No such file or directory
+
+
+======================================================================
+CHECK: CommandLine AddValue
+COMMAND: grep -rn "AddValue" src/core/helper/command-line.cc | head -5
+======================================================================
+
+grep: src/core/helper/command-line.cc: No such file or directory
+
+
+======================================================================
+CHECK: PointToPointHelper EnablePcapAll
+COMMAND: grep -rn "EnablePcapAll" src/point-to-point/helper/*.cc
+======================================================================
+
+
+
+======================================================================
+CHECK: FluentApplication member variables (m_hostAddress, m_testName, etc.)
+COMMAND: grep -n "m_hostAddress\|m_testName\|m_outputFilename\|m_length\|m_stepSize" src/applications/model/flent-application.h
+======================================================================
+
+199:    Time m_length;                    //!< Test duration
+200:    std::string m_outputFilename;     ///< Output file path (see OutputFilename attribute)
+201:    std::string m_testName;           //!< Flent test name
+204:    Address m_hostAddress; //!< Host address
+207:    Time m_stepSize;                           //!< Measurement data point step size
+
+
+======================================================================
+CHECK: FluentApplication TraceSentPacket callback
+COMMAND: grep -n "TraceSentPacket" src/applications/model/flent-application.cc
+======================================================================
+
+358:FlentApplication::TraceSentPacket(std::size_t idx, Ptr<const Packet> packet)
+652:            MakeCallback(&FlentApplication::TraceSentPacket, this).Bind(0));
+836:            MakeCallback(&FlentApplication::TraceSentPacket, this).Bind(0));
+906:            MakeCallback(&FlentApplication::TraceSentPacket, this).Bind(1));
+975:            MakeCallback(&FlentApplication::TraceSentPacket, this).Bind(2));
+1043:            MakeCallback(&FlentApplication::TraceSentPacket, this).Bind(3));
+
+
+======================================================================
+CHECK: FluentApplication TraceReceivedPacket callback
+COMMAND: grep -n "TraceReceivedPacket" src/applications/model/flent-application.cc
+======================================================================
+
+364:FlentApplication::TraceReceivedPacket(std::size_t idx,
+680:            MakeCallback(&FlentApplication::TraceReceivedPacket, this).Bind(0));
+793:            MakeCallback(&FlentApplication::TraceReceivedPacket, this).Bind(0));
+864:            MakeCallback(&FlentApplication::TraceReceivedPacket, this).Bind(1));
+933:            MakeCallback(&FlentApplication::TraceReceivedPacket, this).Bind(2));
+1001:            MakeCallback(&FlentApplication::TraceReceivedPacket, this).Bind(3));
+
+
+======================================================================
+CHECK: FluentApplication TraceReceivedUdpPing callback
+COMMAND: grep -n "TraceReceivedUdpPing" src/applications/model/flent-application.cc
+======================================================================
+
+382:FlentApplication::TraceReceivedUdpPing(std::size_t idx,
+731:            MakeCallback(&FlentApplication::TraceReceivedUdpPing, this).Bind(0));
+755:            MakeCallback(&FlentApplication::TraceReceivedUdpPing, this).Bind(1));
+779:            MakeCallback(&FlentApplication::TraceReceivedUdpPing, this).Bind(2));
+
+
+======================================================================
+CHECK: FluentApplication DEFAULT_PORT and port usage
+COMMAND: grep -n "DEFAULT_PORT\|basePort" src/applications/model/flent-application.cc
+======================================================================
+
+51:constexpr uint16_t DEFAULT_PORT = 9020;
+583:    uint16_t basePort = DEFAULT_PORT;
+589:        basePort = inetAddr.GetPort();
+635:        InetSocketAddress clientAddress = InetSocketAddress(hostIpv4Address, basePort);
+659:        Address sinkAddress(InetSocketAddress(Ipv4Address::GetAny(), basePort));
+671:        Address sinkAddress(InetSocketAddress(Ipv4Address::GetAny(), basePort - 10));
+694:        InetSocketAddress localBindAddress = InetSocketAddress(localBindAddr, basePort - 10);
+707:        uint16_t port = basePort - 20;
+733:        port = basePort - 19;
+757:        port = basePort - 18;
+782:        Address sinkAddress(InetSocketAddress(Ipv4Address::GetAny(), basePort - 10));
+806:        InetSocketAddress localBindAddress = InetSocketAddress(localIpv4Address, basePort - 10);
+818:        InetSocketAddress hostAddress = InetSocketAddress(hostIpv4Address, basePort);
+842:        Address sinkAddressUp(InetSocketAddress(Ipv4Address::GetAny(), basePort));
+853:        Address sinkAddress2(InetSocketAddress(Ipv4Address::GetAny(), basePort - 9));
+877:        InetSocketAddress localBindAddress2 = InetSocketAddress(localIpv4Address, basePort - 9);
+888:        hostAddress = InetSocketAddress(hostIpv4Address, basePort + 1);
+912:        Address sinkAddressUp2(InetSocketAddress(Ipv4Address::GetAny(), basePort + 1));
+922:        Address sinkAddress3(InetSocketAddress(Ipv4Address::GetAny(), basePort - 8));
+946:        InetSocketAddress localBindAddress3 = InetSocketAddress(localIpv4Address, basePort - 8);
+957:        hostAddress = InetSocketAddress(hostIpv4Address, basePort + 2);
+981:        Address sinkAddressUp3(InetSocketAddress(Ipv4Address::GetAny(), basePort + 2));
+991:        Address sinkAddress4(InetSocketAddress(Ipv4Address::GetAny(), basePort - 7));
+1014:        InetSocketAddress localBindAddress4 = InetSocketAddress(localIpv4Address, basePort - 7);
+1025:        hostAddress = InetSocketAddress(hostIpv4Address, basePort + 3);
+1049:        Address sinkAddressUp4(InetSocketAddress(Ipv4Address::GetAny(), basePort + 3));
+
+
+======================================================================
+VERIFICATION COMPLETE
+Output saved to: api_check_output.txt
+======================================================================
