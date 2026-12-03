@@ -1,7 +1,5 @@
 // =============================================================================
 // AQM Bufferbloat Analysis Simulation
-// BE CSE Mini Project - Performance Analysis of AQM Algorithms
-//
 // This script creates a dumbbell topology with FlentApplication traffic generators
 // and tests 4 queue disciplines on the bottleneck link (BOTH directions):
 //   1. PfifoFast (baseline FIFO)
