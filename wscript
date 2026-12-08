@@ -20,6 +20,7 @@ def build(bld):
             'applications',
             'traffic-control',
             'flow-monitor',
+            'netanim',
         ],
         includes='.',
     )

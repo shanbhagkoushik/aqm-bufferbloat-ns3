@@ -52,15 +52,38 @@ import numpy as np
 import pandas as pd
 from collections import defaultdict
 
-# Try to import matplotlib for plotting
+# Try to import matplotlib & seaborn for plotting
 try:
     import matplotlib
     matplotlib.use('Agg')  # Non-interactive backend
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import ScalarFormatter
     HAS_MPL = True
 except ImportError:
     HAS_MPL = False
     print("matplotlib not available - skipping plots")
+
+try:
+    import seaborn as sns
+    HAS_SNS = True
+    _SNS_VER = tuple(int(p) for p in sns.__version__.split('.')[:2] if p.isdigit())
+except ImportError:
+    HAS_SNS = False
+    _SNS_VER = (0, 0)
+    if HAS_MPL:
+        print("seaborn not available - using matplotlib fallback (install with: pip3 install seaborn)")
+
+
+def _sns_sd_kw():
+    """Return version-compatible standard-deviation errorbar keyword for seaborn."""
+    return {'errorbar': 'sd'} if _SNS_VER >= (0, 12) else {'ci': 'sd'}
+
+
+def _sns_qdisc_hue_kw(col='queue_disc'):
+    """Return version-compatible hue/legend kwargs when coloring by x category."""
+    if _SNS_VER >= (0, 13):
+        return {'hue': col, 'legend': False}
+    return {}
 
 # =============================================================================
 # Jain's Fairness Index
@@ -142,6 +165,7 @@ def parse_flent_json(json_path):
     }
 
     x_values = data.get('x_values', [])
+    results['x_values'] = x_values
     results_data = data.get('results', {})
 
     for flow_name, flow_values in results_data.items():
@@ -150,6 +174,7 @@ def parse_flent_json(json_path):
         # flow_values is an array of interpolated values (one per x_value)
         # Values can be null if interpolation failed
         valid_values = [v for v in flow_values if v is not None]
+        aligned_values = [float(v) if v is not None else np.nan for v in flow_values]
 
         if not valid_values:
             continue
@@ -162,11 +187,13 @@ def parse_flent_json(json_path):
             flow_result['min_rtt_ms'] = np.min(valid_values)
             flow_result['max_rtt_ms'] = np.max(valid_values)
             flow_result['rtt_series'] = valid_values
+            flow_result['rtt_series_aligned'] = aligned_values
         else:
             # TCP flow - values are goodput in Mbps
             flow_result['mean_goodput_mbps'] = np.mean(valid_values)
             flow_result['median_goodput_mbps'] = np.median(valid_values)
             flow_result['goodput_series'] = valid_values
+            flow_result['goodput_series_aligned'] = aligned_values
 
         results['flows'][flow_name] = flow_result
 
@@ -363,107 +390,453 @@ def compute_statistics(summary):
     return pd.DataFrame(stats)
 
 
-# =============================================================================
-# Generate comparison plots
-# =============================================================================
-def generate_plots(stats_df, output_dir):
-    """Generate comparison plots for each metric."""
+QDISC_ORDER = ['PfifoFast', 'FqCoDel', 'FqPie', 'FqCobalt']
+QDISC_COLORS = {
+    'PfifoFast': '#e74c3c',
+    'FqCoDel': '#2ecc71',
+    'FqPie': '#3498db',
+    'FqCobalt': '#9b59b6',
+}
+
+
+def _configure_plot_style():
+    """Apply consistent seaborn/matplotlib visual styling."""
+    if HAS_SNS:
+        sns.set_theme(style='whitegrid', context='notebook', font_scale=1.05)
+    else:
+        plt.rcParams.update({'axes.grid': True, 'grid.alpha': 0.3})
+
+
+def _despine(ax):
+    """Remove top/right spines cleanly."""
+    if HAS_SNS:
+        sns.despine(ax=ax)
+    else:
+        ax.spines['top'].set_visible(False)
+        ax.spines['right'].set_visible(False)
+
+
+def _apply_log_if_needed(ax, values, axis='y'):
+    """Use readable log scale when latency values span a wide range."""
+    pos = [v for v in values if v is not None and not np.isnan(v) and v > 0]
+    if not pos:
+        return
+    if max(pos) > max(150.0, 4.0 * min(pos)):
+        if axis == 'x':
+            ax.set_xscale('log')
+            ax.xaxis.set_major_formatter(ScalarFormatter())
+        else:
+            ax.set_yscale('log')
+            ax.yaxis.set_major_formatter(ScalarFormatter())
+        ax.ticklabel_format(axis=axis, style='plain')
+
+
+def _ordered_values(present, preferred):
+    """Return items ordered by preferred list first, preserving extras."""
+    ordered = [x for x in preferred if x in present]
+    ordered.extend(sorted(x for x in present if x not in preferred))
+    return ordered
+
+
+def _build_timeseries_frames(all_results):
+    """Aggregate per-timestamp throughput and RTT across clients for each run."""
+    runs = defaultdict(list)
+    for r in all_results:
+        runs[(r['queue_disc'], r['test'], r['seed'])].append(r)
+
+    tp_rows = []
+    rtt_rows = []
+
+    for (qdisc, test, seed), clients in runs.items():
+        # Reference time axis from first client with x_values
+        x_vals = next((c.get('x_values', []) for c in clients if c.get('x_values')), [])
+        if not x_vals:
+            continue
+
+        n_steps = len(x_vals)
+        total_tp = np.zeros(n_steps, dtype=float)
+        tp_counts = np.zeros(n_steps, dtype=int)
+        rtt_sum = np.zeros(n_steps, dtype=float)
+        rtt_counts = np.zeros(n_steps, dtype=int)
+
+        for client in clients:
+            for flow_name, flow_data in client['flows'].items():
+                if is_tcp_flow(flow_name, test) and 'goodput_series_aligned' in flow_data:
+                    arr = np.asarray(flow_data['goodput_series_aligned'][:n_steps], dtype=float)
+                    valid = ~np.isnan(arr)
+                    total_tp[:len(arr)][valid] += arr[valid]
+                    tp_counts[:len(arr)][valid] += 1
+                elif is_rtt_flow(flow_name) and 'rtt_series_aligned' in flow_data:
+                    arr = np.asarray(flow_data['rtt_series_aligned'][:n_steps], dtype=float)
+                    valid = ~np.isnan(arr)
+                    rtt_sum[:len(arr)][valid] += arr[valid]
+                    rtt_counts[:len(arr)][valid] += 1
+
+        for idx, t in enumerate(x_vals):
+            if tp_counts[idx] > 0:
+                tp_rows.append({
+                    'queue_disc': qdisc,
+                    'test': test,
+                    'seed': seed,
+                    'time_s': float(t),
+                    'throughput_mbps': float(total_tp[idx]),
+                })
+            if rtt_counts[idx] > 0:
+                rtt_rows.append({
+                    'queue_disc': qdisc,
+                    'test': test,
+                    'seed': seed,
+                    'time_s': float(t),
+                    'rtt_ms': float(rtt_sum[idx] / rtt_counts[idx]),
+                })
+
+    return pd.DataFrame(tp_rows), pd.DataFrame(rtt_rows)
+
+
+def _plot_timeseries_bufferbloat(all_results, output_dir):
+    """Plot RTT and total TCP throughput over simulation time per test."""
+    tp_df, rtt_df = _build_timeseries_frames(all_results)
+    if tp_df.empty:
+        return
+
+    for test in _ordered_values(tp_df['test'].unique(), ['rrul', 'tcp_upload', 'tcp_download']):
+        tp_sub = tp_df[tp_df['test'] == test]
+        rtt_sub = rtt_df[rtt_df['test'] == test] if not rtt_df.empty else pd.DataFrame()
+        has_rtt = not rtt_sub.empty
+
+        if has_rtt:
+            fig, (ax_rtt, ax_tp) = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
+        else:
+            fig, ax_tp = plt.subplots(1, 1, figsize=(12, 5))
+            ax_rtt = None
+
+        qdiscs = _ordered_values(tp_sub['queue_disc'].unique(), QDISC_ORDER)
+
+        if has_rtt and ax_rtt is not None:
+            if HAS_SNS:
+                sns.lineplot(
+                    data=rtt_sub, x='time_s', y='rtt_ms', hue='queue_disc',
+                    hue_order=qdiscs, palette=QDISC_COLORS,
+                    linewidth=2.0, ax=ax_rtt, **_sns_sd_kw()
+                )
+            else:
+                for q in qdiscs:
+                    q_df = rtt_sub[rtt_sub['queue_disc'] == q].groupby('time_s')['rtt_ms']
+                    m, s = q_df.mean(), q_df.std().fillna(0)
+                    ax_rtt.plot(m.index, m.values, label=q, color=QDISC_COLORS.get(q), linewidth=2.0)
+                    ax_rtt.fill_between(m.index, np.maximum(m.values - s.values, 0.1), m.values + s.values,
+                                        color=QDISC_COLORS.get(q), alpha=0.15)
+            ax_rtt.axhline(24.0, color='#34495e', linestyle='--', linewidth=1.1, label='Base propagation RTT (~24 ms)')
+            _apply_log_if_needed(ax_rtt, rtt_sub['rtt_ms'].values)
+            ax_rtt.set_ylabel('Mean Ping RTT (ms)')
+            ax_rtt.set_title(f'Bufferbloat Dynamics Over Time — {test.upper()}')
+            ax_rtt.legend(title='Queue Disc', loc='upper right', ncol=2)
+            _despine(ax_rtt)
+
+        if HAS_SNS:
+            sns.lineplot(
+                data=tp_sub, x='time_s', y='throughput_mbps', hue='queue_disc',
+                hue_order=qdiscs, palette=QDISC_COLORS,
+                linewidth=2.0, ax=ax_tp, **_sns_sd_kw()
+            )
+        else:
+            for q in qdiscs:
+                q_df = tp_sub[tp_sub['queue_disc'] == q].groupby('time_s')['throughput_mbps']
+                m, s = q_df.mean(), q_df.std().fillna(0)
+                ax_tp.plot(m.index, m.values, label=q, color=QDISC_COLORS.get(q), linewidth=2.0)
+                ax_tp.fill_between(m.index, m.values - s.values, m.values + s.values,
+                                   color=QDISC_COLORS.get(q), alpha=0.15)
+
+        ax_tp.axhline(10.0, color='#34495e', linestyle='--', linewidth=1.1, label='Bottleneck capacity (10 Mbps)')
+        ax_tp.set_xlabel('Simulation Time (s)')
+        ax_tp.set_ylabel('Total TCP Goodput (Mbps)')
+        if not has_rtt:
+            ax_tp.set_title(f'Total TCP Goodput Over Time — {test.upper()}')
+        ax_tp.legend(title='Queue Disc', loc='lower right', ncol=2)
+        _despine(ax_tp)
+
+        plt.tight_layout()
+        plt.savefig(os.path.join(output_dir, f'timeseries_bufferbloat_{test}.png'), dpi=160)
+        plt.close()
+
+
+def _plot_rtt_cdf(all_results, output_dir):
+    """Plot empirical CDF of Ping RTT (RFC 7928 / Flent standard)."""
+    rows = []
+    for r in all_results:
+        for flow_name, flow_data in r['flows'].items():
+            if is_rtt_flow(flow_name) and 'rtt_series' in flow_data:
+                for val in flow_data['rtt_series']:
+                    rows.append({
+                        'queue_disc': r['queue_disc'],
+                        'test': r['test'],
+                        'rtt_ms': float(val),
+                    })
+    if not rows:
+        return
+
+    df = pd.DataFrame(rows)
+    for test in _ordered_values(df['test'].unique(), ['rrul']):
+        sub = df[df['test'] == test]
+        qdiscs = _ordered_values(sub['queue_disc'].unique(), QDISC_ORDER)
+
+        fig, ax = plt.subplots(figsize=(10, 6))
+        for q in qdiscs:
+            vals = np.sort(sub[sub['queue_disc'] == q]['rtt_ms'].dropna().values)
+            if len(vals) == 0:
+                continue
+            cdf = np.arange(1, len(vals) + 1) / len(vals)
+            med = np.median(vals)
+            p99 = np.percentile(vals, 99)
+            ax.plot(
+                vals, cdf,
+                label=f'{q} (med={med:.1f} ms, p99={p99:.1f} ms)',
+                color=QDISC_COLORS.get(q), linewidth=2.3
+            )
+
+        ax.axvline(24.0, color='#34495e', linestyle='--', linewidth=1.1, label='Base propagation RTT (~24 ms)')
+        ax.axhline(0.99, color='#7f8c8d', linestyle=':', linewidth=1.0, label='99th percentile (0.99)')
+        _apply_log_if_needed(ax, sub['rtt_ms'].values, axis='x')
+        ax.set_ylim(0.0, 1.02)
+        ax.set_xlabel('Ping RTT (ms) — curves further left are better')
+        ax.set_ylabel('Cumulative Probability (CDF)')
+        ax.set_title(f'Empirical CDF of Ping RTT — {test.upper()}')
+        ax.legend(loc='lower right', frameon=True)
+        _despine(ax)
+
+        plt.tight_layout()
+        plt.savefig(os.path.join(output_dir, f'rtt_cdf_{test}.png'), dpi=160)
+        plt.close()
+
+
+def _plot_tradeoff_throughput_vs_rtt(run_df, output_dir):
+    """Plot Throughput vs Mean RTT tradeoff frontier across seeds."""
+    if run_df is None or run_df.empty or 'mean_rtt_ms' not in run_df.columns:
+        return
+    sub = run_df.dropna(subset=['mean_rtt_ms', 'total_tcp_throughput_mbps'])
+    if sub.empty:
+        return
+
+    qdiscs = _ordered_values(sub['queue_disc'].unique(), QDISC_ORDER)
+    fig, ax = plt.subplots(figsize=(9, 6))
+
+    if HAS_SNS:
+        sns.scatterplot(
+            data=sub, x='mean_rtt_ms', y='total_tcp_throughput_mbps',
+            hue='queue_disc', hue_order=qdiscs, palette=QDISC_COLORS,
+            style='test', s=80, alpha=0.65, ax=ax
+        )
+    else:
+        for q in qdiscs:
+            q_sub = sub[sub['queue_disc'] == q]
+            ax.scatter(q_sub['mean_rtt_ms'], q_sub['total_tcp_throughput_mbps'],
+                       label=q, color=QDISC_COLORS.get(q), s=70, alpha=0.7)
+
+    # Plot mean ± std error crosshairs per (queue_disc, test)
+    for (q, t), grp in sub.groupby(['queue_disc', 'test']):
+        mx, my = grp['mean_rtt_ms'].mean(), grp['total_tcp_throughput_mbps'].mean()
+        sx = grp['mean_rtt_ms'].std() if len(grp) > 1 else 0.0
+        sy = grp['total_tcp_throughput_mbps'].std() if len(grp) > 1 else 0.0
+        ax.errorbar(mx, my, xerr=sx, yerr=sy, fmt='D', markersize=9,
+                    color=QDISC_COLORS.get(q, '#333333'), markeredgecolor='black',
+                    capsize=4, elinewidth=1.5, zorder=5)
+        ax.annotate(f'{q}\n({t})', (mx, my), textcoords='offset points',
+                    xytext=(7, 5), fontsize=8.5, fontweight='bold')
+
+    ax.annotate('Ideal Zone\n(Low Latency, High Throughput)',
+                xy=(0.03, 0.95), xycoords='axes fraction',
+                ha='left', va='top', fontsize=9, color='#2c3e50',
+                bbox=dict(boxstyle='round,pad=0.35', facecolor='#eafaf1', edgecolor='#2ecc71'))
+
+    ax.set_xlabel('Mean Ping RTT (ms) — lower is better')
+    ax.set_ylabel('Total TCP Goodput (Mbps) — higher is better')
+    ax.set_title('Throughput vs. Latency Tradeoff (Bufferbloat Frontier)')
+    ax.legend(title='Queue Disc / Test', loc='lower right')
+    _despine(ax)
+
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'tradeoff_throughput_vs_rtt.png'), dpi=160)
+    plt.close()
+
+
+def _plot_rrul_flow_fairness(all_results, output_dir):
+    """Plot per-flow TCP goodput spread in RRUL (Upload vs Download fairness)."""
+    rows = []
+    for r in all_results:
+        if r['test'] != 'rrul':
+            continue
+        for flow_name, flow_data in r['flows'].items():
+            if is_tcp_rrul_flow(flow_name) and 'mean_goodput_mbps' in flow_data:
+                direction = 'Upload' if flow_name.startswith('TCP upload') else 'Download'
+                rows.append({
+                    'queue_disc': r['queue_disc'],
+                    'direction': direction,
+                    'flow_name': flow_name,
+                    'goodput_mbps': float(flow_data['mean_goodput_mbps']),
+                })
+    if not rows:
+        return
+
+    df = pd.DataFrame(rows)
+    qdiscs = _ordered_values(df['queue_disc'].unique(), QDISC_ORDER)
+    fig, ax = plt.subplots(figsize=(11, 6))
+
+    if HAS_SNS:
+        sns.boxplot(
+            data=df, x='queue_disc', y='goodput_mbps', hue='direction',
+            order=qdiscs, palette={'Upload': '#3498db', 'Download': '#e67e22'},
+            showfliers=False, width=0.55, ax=ax
+        )
+        sns.stripplot(
+            data=df, x='queue_disc', y='goodput_mbps', hue='direction',
+            order=qdiscs, palette={'Upload': '#1f618d', 'Download': '#a04000'},
+            dodge=True, alpha=0.55, size=4.5, ax=ax
+        )
+        handles, labels = ax.get_legend_handles_labels()
+        if len(handles) >= 2:
+            ax.legend(handles[:2], labels[:2], title='Direction', loc='upper right')
+    else:
+        for i, q in enumerate(qdiscs):
+            vals = df[df['queue_disc'] == q]['goodput_mbps'].values
+            ax.boxplot(vals, positions=[i])
+        ax.set_xticks(range(len(qdiscs)))
+        ax.set_xticklabels(qdiscs)
+
+    ax.set_xlabel('Queue Discipline')
+    ax.set_ylabel('Per-Flow TCP Goodput (Mbps)')
+    ax.set_title('RRUL Per-Flow TCP Fairness (24 Flows/Run: Upload vs. Download)')
+    _despine(ax)
+
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, 'rrul_flow_fairness.png'), dpi=160)
+    plt.close()
+
+
+def generate_plots(stats_df, output_dir, run_df=None, all_results=None):
+    """Generate seaborn + matplotlib comparison, distribution, and time-series plots."""
     if not HAS_MPL:
         return
 
     os.makedirs(output_dir, exist_ok=True)
+    _configure_plot_style()
 
-    # Define queue disc order for consistent plotting
-    qdisc_order = ['PfifoFast', 'FqCoDel', 'FqPie', 'FqCobalt']
-    colors = {'PfifoFast': '#e74c3c', 'FqCoDel': '#2ecc71', 'FqPie': '#3498db', 'FqCobalt': '#9b59b6'}
+    qdisc_order = _ordered_values(stats_df['queue_disc'].unique(), QDISC_ORDER)
+    tests = _ordered_values(stats_df['test'].unique(), ['tcp_upload', 'tcp_download', 'rrul'])
 
-    # Metrics to plot
     metrics = [
-        ('total_tcp_throughput_mbps_mean', 'Total TCP Throughput (Mbps)', 'throughput'),
-        ('mean_rtt_ms_mean', 'Mean RTT (ms)', 'rtt'),
-        ('mean_icmp_rtt_ms_mean', 'Mean ICMP RTT (ms)', 'icmp_rtt'),
-        ('jfi_flow_tcp_throughput_mean', "Jain's Fairness Index (Flow-level)", 'jfi_flow'),
-        ('jfi_client_tcp_throughput_mean', "Jain's Fairness Index (Client-level)", 'jfi_client'),
+        ('total_tcp_throughput_mbps', 'Total TCP Throughput (Mbps)', 'throughput'),
+        ('mean_rtt_ms', 'Mean RTT (ms)', 'rtt'),
+        ('mean_icmp_rtt_ms', 'Mean ICMP RTT (ms)', 'icmp_rtt'),
+        ('jfi_flow_tcp_throughput', "Jain's Fairness Index (Flow-level)", 'jfi_flow'),
+        ('jfi_client_tcp_throughput', "Jain's Fairness Index (Client-level)", 'jfi_client'),
     ]
 
-    tests = stats_df['test'].unique()
-
+    # 1. Upgraded per-test overview panels (barplot + per-seed strip overlay)
     for test in tests:
-        test_data = stats_df[stats_df['test'] == test].set_index('queue_disc')
-        test_data = test_data.reindex(qdisc_order)  # Ensure order
+        test_stats = stats_df[stats_df['test'] == test].set_index('queue_disc').reindex(qdisc_order)
+        test_runs = run_df[run_df['test'] == test] if (run_df is not None and not run_df.empty) else None
 
-        fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+        fig, axes = plt.subplots(2, 3, figsize=(15, 9.5))
         axes = axes.flatten()
 
-        for idx, (metric_col, metric_label, metric_name) in enumerate(metrics):
+        for idx, (metric_base, metric_label, _) in enumerate(metrics):
             ax = axes[idx]
-            if metric_col not in test_data.columns:
-                ax.text(0.5, 0.5, f'{metric_label}\n(not available for {test})', ha='center', va='center')
+            mean_col = f'{metric_base}_mean'
+            std_col = f'{metric_base}_std'
+            if mean_col not in test_stats.columns or test_stats[mean_col].isna().all():
+                ax.text(0.5, 0.5, f'{metric_label}\n(not available for {test})',
+                        ha='center', va='center', color='#7f8c8d')
                 ax.set_title(metric_label)
+                _despine(ax)
                 continue
 
-            means = test_data[metric_col]
-            stds = test_data.get(f'{metric_col}_std', pd.Series(0, index=means.index))
+            if HAS_SNS and test_runs is not None and metric_base in test_runs.columns:
+                sns.barplot(
+                    data=test_runs, x='queue_disc', y=metric_base, order=qdisc_order,
+                    palette=QDISC_COLORS, capsize=0.15, alpha=0.82,
+                    edgecolor='black', ax=ax, **_sns_qdisc_hue_kw(), **_sns_sd_kw()
+                )
+                sns.stripplot(
+                    data=test_runs, x='queue_disc', y=metric_base, order=qdisc_order,
+                    color='#2c3e50', size=5.5, jitter=0.12, alpha=0.75, ax=ax
+                )
+            else:
+                means = test_stats[mean_col]
+                stds = test_stats.get(std_col, pd.Series(0, index=means.index)).fillna(0)
+                x_pos = range(len(qdisc_order))
+                ax.bar(x_pos, means, yerr=stds, capsize=5,
+                       color=[QDISC_COLORS.get(q, '#7f8c8d') for q in qdisc_order],
+                       edgecolor='black', alpha=0.82)
+                ax.set_xticks(list(x_pos))
+                ax.set_xticklabels(qdisc_order)
 
-            x_pos = range(len(qdisc_order))
-            bars = ax.bar(x_pos, means, yerr=stds, capsize=5,
-                          color=[colors.get(q, '#7f8c8d') for q in qdisc_order],
-                          edgecolor='black', alpha=0.8)
-            ax.set_xticks(x_pos)
-            ax.set_xticklabels(qdisc_order, rotation=15)
+            # Value labels above bars/errorbars
+            means = test_stats[mean_col]
+            stds = test_stats.get(std_col, pd.Series(0, index=means.index)).fillna(0)
+            for i, q in enumerate(qdisc_order):
+                m_val = means.loc[q] if q in means.index else np.nan
+                s_val = stds.loc[q] if q in stds.index else 0.0
+                if not np.isnan(m_val):
+                    ax.text(i, m_val + (0.0 if np.isnan(s_val) else s_val),
+                            f'{m_val:.2f}', ha='center', va='bottom', fontsize=8.5, fontweight='bold')
+
+            ax.set_xlabel('')
             ax.set_ylabel(metric_label)
-            ax.set_title(f'{metric_label} - {test}')
-            ax.grid(axis='y', alpha=0.3)
+            ax.set_title(f'{metric_label} — {test}')
+            ax.tick_params(axis='x', rotation=15)
+            _despine(ax)
 
-            # Add value labels on bars
-            for i, (bar, mean) in enumerate(zip(bars, means)):
-                if not np.isnan(mean):
-                    std_val = stds.iloc[i] if i < len(stds) and not np.isnan(stds.iloc[i]) else 0
-                    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + std_val,
-                           f'{mean:.2f}', ha='center', va='bottom', fontsize=8)
-
-        # Hide unused subplot
         if len(metrics) < len(axes):
             axes[-1].set_visible(False)
 
-        plt.suptitle(f'AQM Comparison: {test.upper()} Test', fontsize=14)
+        plt.suptitle(f'AQM Comparison (Mean ± SD + Per-Seed Points): {test.upper()}', fontsize=14)
         plt.tight_layout()
-        plt.savefig(os.path.join(output_dir, f'comparison_{test}.png'), dpi=150)
+        plt.savefig(os.path.join(output_dir, f'comparison_{test}.png'), dpi=160)
         plt.close()
 
-    # Combined plot: all tests, one metric per figure
-    for metric_col, metric_label, metric_name in metrics:
-        if metric_col not in stats_df.columns:
+    # 2. Combined multi-test point/bar comparison per metric
+    for metric_base, metric_label, metric_name in metrics:
+        mean_col = f'{metric_base}_mean'
+        if mean_col not in stats_df.columns or stats_df[mean_col].isna().all():
             continue
 
         fig, ax = plt.subplots(figsize=(10, 6))
+        if HAS_SNS and run_df is not None and metric_base in run_df.columns:
+            sub = run_df.dropna(subset=[metric_base])
+            sns.barplot(
+                data=sub, x='queue_disc', y=metric_base, hue='test',
+                order=qdisc_order, hue_order=tests, palette='Set2',
+                capsize=0.1, edgecolor='black', alpha=0.88, ax=ax, **_sns_sd_kw()
+            )
+        else:
+            x = np.arange(len(qdisc_order))
+            width = 0.25
+            for multiplier, test in enumerate(tests):
+                test_data = stats_df[stats_df['test'] == test].set_index('queue_disc').reindex(qdisc_order)
+                means = test_data[mean_col]
+                stds = test_data.get(f'{metric_base}_std', pd.Series(0, index=means.index)).fillna(0)
+                ax.bar(x + width * multiplier, means, width, yerr=stds, capsize=3,
+                       label=test, color=plt.cm.Set2(multiplier), alpha=0.85, edgecolor='black')
+            ax.set_xticks(x + width)
+            ax.set_xticklabels(qdisc_order)
+            ax.legend()
 
-        x = np.arange(len(qdisc_order))
-        width = 0.25
-        multiplier = 0
-
-        for test in tests:
-            test_data = stats_df[stats_df['test'] == test].set_index('queue_disc')
-            test_data = test_data.reindex(qdisc_order)
-            means = test_data[metric_col]
-            stds = test_data.get(f'{metric_col}_std', pd.Series(0, index=means.index))
-
-            offset = width * multiplier
-            bars = ax.bar(x + offset, means, width, yerr=stds, capsize=3,
-                          label=test, color=plt.cm.Set2(multiplier), alpha=0.8,
-                          edgecolor='black')
-            multiplier += 1
-
-        ax.set_xticks(x + width)
-        ax.set_xticklabels(qdisc_order)
+        ax.set_xlabel('Queue Discipline')
         ax.set_ylabel(metric_label)
         ax.set_title(f'{metric_label} by AQM and Test')
-        ax.legend()
-        ax.grid(axis='y', alpha=0.3)
+        _despine(ax)
 
         plt.tight_layout()
-        plt.savefig(os.path.join(output_dir, f'{metric_name}_all_tests.png'), dpi=150)
+        plt.savefig(os.path.join(output_dir, f'{metric_name}_all_tests.png'), dpi=160)
         plt.close()
+
+    # 3. Standard AQM paper figures (time-series, RTT CDF, flow fairness, tradeoff)
+    if all_results:
+        _plot_timeseries_bufferbloat(all_results, output_dir)
+        _plot_rtt_cdf(all_results, output_dir)
+        _plot_rrul_flow_fairness(all_results, output_dir)
+
+    _plot_tradeoff_throughput_vs_rtt(run_df, output_dir)
 
     print(f"Plots saved to {output_dir}")
 
@@ -509,6 +882,9 @@ def main():
         sys.exit(1)
 
     # Save CSV
+    csv_parent = os.path.dirname(output_csv)
+    if csv_parent:
+        os.makedirs(csv_parent, exist_ok=True)
     stats_df.to_csv(output_csv, index=False)
     print(f"Results saved to: {output_csv}")
 
@@ -589,7 +965,7 @@ def main():
 
     # Generate plots
     if HAS_MPL:
-        generate_plots(stats_df, plot_dir)
+        generate_plots(stats_df, plot_dir, run_df=run_df, all_results=all_results)
     else:
         print("\nSkipping plots (matplotlib not installed)")
 

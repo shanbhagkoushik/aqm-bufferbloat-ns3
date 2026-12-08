@@ -109,15 +109,22 @@ chmod +x run_all_sims.sh
 This creates:
 ```
 results/
-├── FqCoDel_rrul_seed1/
-│   ├── flent-FqCoDel-rrul-client0-seed1-run1.json
-│   ├── flent-FqCoDel-rrul-client1-seed1-run1.json
-│   └── flent-FqCoDel-rrul-client2-seed1-run1.json
-├── FqCoDel_rrul_seed2/
+├── FqCoDel_rrul_s1/
+│   ├── flent-FqCoDel-rrul-client0-s1.json
+│   ├── flent-FqCoDel-rrul-client1-s1.json
+│   └── flent-FqCoDel-rrul-client2-s1.json
+├── FqCoDel_rrul_s2/
 ...
-├── FqPie_tcp_upload_seed1/
+├── FqPie_tcp_upload_s1/
 ...
 ```
+
+### NetAnim demo run (short visualization)
+```bash
+# Keep simTime short (5-10s) so the XML trace stays small and clean in NetAnim
+./ns3 run "scratch/aqm-bufferbloat-simulation --queueDisc=FqCoDel --test=rrul --seed=1 --simTime=5 --outputDir=netanim_demo --netanim=true"
+```
+This writes `netanim_demo/netanim-FqCoDel-rrul-s1.xml` with dumbbell node coordinates (`C0..C2` left, `R1`/`R2` middle, `D0..D2` right) and packet metadata enabled.
 
 ### CLI Arguments
 
@@ -129,15 +136,27 @@ results/
 | `--seed` | `1` | RNG seed |
 | `--run` | `1` | RNG run number |
 | `--simTime` | `60.0` | Simulation duration (seconds) |
-| `--outputDir` | `.` | Output directory for JSON |
+| `--outputDir` | `.` | Output directory for JSON/traces |
 | `--pcap` | `false` | Enable PCAP tracing on bottleneck |
+| `--enableBql` | `true` | Enable BQL (`DynamicQueueLimits`) on bottleneck |
+| `--netanim` | `false` | Enable NetAnim XML trace output |
 
 ## Analyzing Results
 
 ```bash
+# Optional: install seaborn for clean styling, time-series bands, and flow-fairness plots
+pip3 install seaborn pandas matplotlib numpy
+
 # Parse all JSON, compute metrics, generate CSV + plots
 python3 analyze_results.py results aqm_results.csv plots/
 ```
+
+Generated plots in `plots/` follow standard AQM/RFC 7928 evaluation figures:
+- `timeseries_bufferbloat_<test>.png` — Stacked RTT and total TCP goodput over simulation time (±1 SD bands)
+- `rtt_cdf_<test>.png` — Empirical CDF of Ping RTT (log scale, with median & p99 in legend)
+- `tradeoff_throughput_vs_rtt.png` — Throughput vs. RTT tradeoff frontier with per-seed points and ±1 SD crosshairs
+- `rrul_flow_fairness.png` — Per-flow upload/download TCP goodput spread in `rrul`
+- `comparison_<test>.png` and `<metric>_all_tests.png` — Mean ± SD bars overlaid with per-seed strip points
 
 ### Output Metrics
 

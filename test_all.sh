@@ -83,6 +83,12 @@ for QDISC in "${QUEUE_DISCS[@]}"; do
     OUTPUT_SUBDIR="$OUTPUT_DIR/${QDISC}_${TEST}_s${SEED}"
     mkdir -p "$OUTPUT_SUBDIR"
 
+    # Reset per-run metrics so a failed run never leaks previous values
+    ENQ1=0; DEQ1=0; DRP1=0
+    ENQ2=0; DEQ2=0; DRP2=0
+    ICMP_RTT=""
+    MAX_RTT=""
+
     # Run simulation
     RUN_OUTPUT=$(mktemp)
     RUN_ERROR=$(mktemp)
@@ -145,24 +151,24 @@ for QDISC in "${QUEUE_DISCS[@]}"; do
     fi
 
     # Queue disc statistics (R1->R2 and R2->R1)
-    STATS_R1=$(echo "$OUTPUT_CONTENT" | sed -n '/--- R1->R2 (upload\/UDP direction) ---/,/---/p' | head -8)
-    STATS_R2=$(echo "$OUTPUT_CONTENT" | sed -n '/--- R2->R1 (download direction) ---/,/---/p' | head -8)
+    STATS_R1=$(echo "$OUTPUT_CONTENT" | sed -n '/--- R1->R2 (upload\/UDP direction) ---/,/--- R2->R1/{/--- R2->R1/!p;}')
+    STATS_R2=$(echo "$OUTPUT_CONTENT" | sed -n '/--- R2->R1 (download direction) ---/,/=== Flow Monitor/{/=== Flow Monitor/!p;}')
 
     if [ -n "$STATS_R1" ]; then
         log "  R1->R2 stats:"
         echo "$STATS_R1" | tee -a "$REPORT_FILE"
-        # Extract enqueued, dequeued, dropped
-        ENQ1=$(echo "$STATS_R1" | grep "Total enqueued:" | sed 's/.*Total enqueued:[[:space:]]*//')
-        DEQ1=$(echo "$STATS_R1" | grep "Total dequeued:" | sed 's/.*Total dequeued:[[:space:]]*//')
-        DRP1=$(echo "$STATS_R1" | grep "Total dropped:" | sed 's/.*Total dropped:[[:space:]]*//')
+        # Extract numeric packet counts for enqueued, dequeued, dropped
+        ENQ1=$(echo "$STATS_R1" | sed -n 's/.*Total enqueued:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -1)
+        DEQ1=$(echo "$STATS_R1" | sed -n 's/.*Total dequeued:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -1)
+        DRP1=$(echo "$STATS_R1" | sed -n 's/.*Total dropped:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -1)
     fi
 
     if [ -n "$STATS_R2" ]; then
         log "  R2->R1 stats:"
         echo "$STATS_R2" | tee -a "$REPORT_FILE"
-        ENQ2=$(echo "$STATS_R2" | grep "Total enqueued:" | sed 's/.*Total enqueued:[[:space:]]*//')
-        DEQ2=$(echo "$STATS_R2" | grep "Total dequeued:" | sed 's/.*Total dequeued:[[:space:]]*//')
-        DRP2=$(echo "$STATS_R2" | grep "Total dropped:" | sed 's/.*Total dropped:[[:space:]]*//')
+        ENQ2=$(echo "$STATS_R2" | sed -n 's/.*Total enqueued:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -1)
+        DEQ2=$(echo "$STATS_R2" | sed -n 's/.*Total dequeued:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -1)
+        DRP2=$(echo "$STATS_R2" | sed -n 's/.*Total dropped:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -1)
     fi
 
     # Sum totals
@@ -170,8 +176,8 @@ for QDISC in "${QUEUE_DISCS[@]}"; do
     dequeued[$QDISC]="$(( ${DEQ1:-0} + ${DEQ2:-0} ))"
     dropped[$QDISC]="$(( ${DRP1:-0} + ${DRP2:-0} ))"
 
-    # Ping RTT from Flow Monitor (ICMP)
-    ICMP_RTT=$(echo "$OUTPUT_CONTENT" | grep -A2 "proto 1" | grep "Mean Delay:" | sed 's/.*Mean Delay:[[:space:]]*//' | sed 's/[[:space:]]ms//')
+    # Ping RTT from Flow Monitor (ICMP proto 1; Mean Delay is 3 lines below Flow header)
+    ICMP_RTT=$(echo "$OUTPUT_CONTENT" | grep -A3 "proto 1)" | grep "Mean Delay:" | head -1 | sed 's/.*Mean Delay:[[:space:]]*//' | sed 's/[[:space:]]ms//')
     if [ -n "$ICMP_RTT" ]; then
         avg_rtt[$QDISC]="$ICMP_RTT"
     fi

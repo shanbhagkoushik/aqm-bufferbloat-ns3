@@ -14,94 +14,47 @@ find results/ -name "*.json" -type f | head -20
 # Purpose: Generate aggregated statistics and verify CSV output
 # Handles case where CSV might not exist yet (first run)
 cd /home/koush/ns3-dev  # Adjust path as needed
-python3 analyze_results.py results/ --output-dir analysis_output 2>&1 | tee analysis.log
+mkdir -p analysis_output
+python3 analyze_results.py results/ analysis_output/summary.csv analysis_output/plots 2>&1 | tee analysis.log
 
-# Show CSV if generated (try both possible locations)
+# Show CSV if generated
 if [ -f "analysis_output/summary.csv" ]; then
-    echo "=== summary.csv ==="
+    echo "=== analysis_output/summary.csv ==="
     cat analysis_output/summary.csv
-elif [ -f "results/summary.csv" ]; then
-    echo "=== results/summary.csv ==="
-    cat results/summary.csv
 else
-    echo "No summary.csv found yet - check analysis.log for errors"
+    echo "No summary.csv found - check analysis.log for errors"
 fi
 
 # =============================================================================
-# COMMAND 3: Per-qdisc/test/seed breakdown with auto-detection of columns
+# COMMAND 3: Per-qdisc/test/seed breakdown and summary verification
 # =============================================================================
-# Purpose: Detailed per-seed values to check for seed variation (RNG issue)
-# Auto-detects column names since they may vary
+# Purpose: Inspect per-seed values (printed by analyze_results.py) and summary CSV
+# to check for seed variation (RNG issue)
+if [ -f "analysis.log" ]; then
+    echo "=== Per-Seed Breakdown (from analysis.log) ==="
+    sed -n '/DETAILED PER-SEED METRIC VALUES/,/LINK UTILIZATION/p' analysis.log
+fi
+
 python3 << 'PYEOF'
 import pandas as pd
-import glob
 import os
 
-# Find the CSV
 csv_paths = [
     "analysis_output/summary.csv",
-    "results/summary.csv",
+    "aqm_analysis_results.csv",
     "summary.csv"
 ]
-csv_file = None
-for p in csv_paths:
-    if os.path.exists(p):
-        csv_file = p
-        break
+csv_file = next((p for p in csv_paths if os.path.exists(p)), None)
 
 if not csv_file:
-    print("ERROR: No summary.csv found. Run Command 2 first.")
+    print("ERROR: No summary CSV found. Run Command 2 first.")
     exit(1)
 
 df = pd.read_csv(csv_file)
 print(f"Loaded {csv_file} with {len(df)} rows")
 print(f"Columns: {list(df.columns)}")
 print()
-
-# Auto-detect key columns
-qdisc_col = next((c for c in df.columns if 'qdisc' in c.lower() or 'queue' in c.lower()), df.columns[0])
-test_col = next((c for c in df.columns if 'test' in c.lower()), df.columns[1] if len(df.columns) > 1 else df.columns[0])
-seed_col = next((c for c in df.columns if 'seed' in c.lower() or 'run' in c.lower()), None)
-throughput_col = next((c for c in df.columns if 'throughput' in c.lower() or 'tp' in c.lower()), None)
-latency_col = next((c for c in df.columns if 'latency' in c.lower() or 'rtt' in c.lower() or 'delay' in c.lower()), None)
-jfi_flow_col = next((c for c in df.columns if 'jfi' in c.lower() and 'flow' in c.lower()), None)
-jfi_client_col = next((c for c in df.columns if 'jfi' in c.lower() and 'client' in c.lower()), None)
-
-print(f"Detected columns:")
-print(f"  qdisc: {qdisc_col}")
-print(f"  test: {test_col}")
-print(f"  seed: {seed_col}")
-print(f"  throughput: {throughput_col}")
-print(f"  latency: {latency_col}")
-print(f"  jfi_flow: {jfi_flow_col}")
-print(f"  jfi_client: {jfi_client_col}")
-print()
-
-# Show per-seed breakdown for each qdisc/test combo
-if seed_col:
-    for qdisc in sorted(df[qdisc_col].unique()):
-        for test in sorted(df[test_col].unique()):
-            subset = df[(df[qdisc_col] == qdisc) & (df[test_col] == test)]
-            if len(subset) == 0:
-                continue
-            print(f"\n=== {qdisc} | {test} ===")
-            cols_to_show = [seed_col]
-            if throughput_col: cols_to_show.append(throughput_col)
-            if latency_col: cols_to_show.append(latency_col)
-            if jfi_flow_col: cols_to_show.append(jfi_flow_col)
-            if jfi_client_col: cols_to_show.append(jfi_client_col)
-            print(subset[cols_to_show].to_string(index=False))
-
-            # Check seed variation (if all seeds identical, RNG may be broken)
-            if throughput_col and len(subset) > 1:
-                tp_vals = subset[throughput_col].dropna()
-                if tp_vals.nunique() == 1:
-                    print(f"  ⚠️  WARNING: All {len(tp_vals)} seeds have identical throughput = {tp_vals.iloc[0]}")
-                else:
-                    print(f"  ✓ Seed variation: throughput range = {tp_vals.min():.2f} - {tp_vals.max():.2f}")
-else:
-    print("No seed column detected - cannot check per-seed variation")
-
+print(df.to_string(index=False))
 PYEOF
 
 # =============================================================================

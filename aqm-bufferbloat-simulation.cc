@@ -40,10 +40,12 @@
 #include "ns3/traffic-control-module.h"
 #include "ns3/flow-monitor-module.h"
 #include "ns3/flent-application.h"  // From GSoC-2026-flent-application branch
+#include "ns3/netanim-module.h"
 
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
+#include <memory>
 
 using namespace ns3;
 
@@ -62,6 +64,7 @@ struct SimulationParams {
   std::string outputDir = ".";             // Output directory for results
   bool enablePcap = false;                 // Enable PCAP tracing
   bool enableBql = true;                   // Enable BQL (DynamicQueueLimits) on bottleneck
+  bool enableNetAnim = false;              // Enable NetAnim XML trace output
 };
 
 // =============================================================================
@@ -83,6 +86,7 @@ SimulationParams ParseArguments(int argc, char* argv[]) {
   cmd.AddValue("outputDir", "Output directory", params.outputDir);
   cmd.AddValue("pcap", "Enable PCAP tracing", params.enablePcap);
   cmd.AddValue("enableBql", "Enable BQL (DynamicQueueLimits) on bottleneck", params.enableBql);
+  cmd.AddValue("netanim", "Enable NetAnim XML trace output (recommended for short demo runs)", params.enableNetAnim);
   cmd.Parse(argc, argv);
 
   // Validate nClients
@@ -396,12 +400,53 @@ int main(int argc, char* argv[]) {
   Ptr<FlowMonitor> monitor = flowmon.InstallAll();
 
   // -------------------------------------------------------------------------
+  // Optional: NetAnim XML trace for visual dumbbell topology demonstration
+  // Recommended for short demo runs (--simTime=5 or 10) rather than full 60s runs
+  // -------------------------------------------------------------------------
+  std::unique_ptr<AnimationInterface> anim;
+  std::string animFile;
+  if (params.enableNetAnim) {
+    animFile = outDir + "/netanim-" + params.queueDiscType + "-"
+               + params.testName + "-s" + std::to_string(params.seed) + ".xml";
+    anim = std::make_unique<AnimationInterface>(animFile);
+    anim->SetMaxPktsPerTraceFile(500000);
+    anim->EnablePacketMetadata(true);
+
+    // Arrange dumbbell topology cleanly on a 100x100 canvas
+    double yStep = 80.0 / (params.nClients + 1);
+    for (uint32_t i = 0; i < params.nClients; ++i) {
+      double y = 10.0 + (i + 1) * yStep;
+      anim->SetConstantPosition(leftClients.Get(i), 10.0, y);
+      anim->UpdateNodeDescription(leftClients.Get(i), "S" + std::to_string(i + 1));
+      anim->UpdateNodeColor(leftClients.Get(i), 52, 152, 219);   // Blue senders
+
+      anim->SetConstantPosition(rightServers.Get(i), 90.0, y);
+      anim->UpdateNodeDescription(rightServers.Get(i), "D" + std::to_string(i + 1));
+      anim->UpdateNodeColor(rightServers.Get(i), 46, 204, 113);  // Green destinations
+    }
+
+    anim->SetConstantPosition(R1, 38.0, 50.0);
+    anim->UpdateNodeDescription(R1, "R1 (" + params.queueDiscType + ")");
+    anim->UpdateNodeColor(R1, 230, 126, 34);                     // Orange router
+
+    anim->SetConstantPosition(R2, 62.0, 50.0);
+    anim->UpdateNodeDescription(R2, "R2 (" + params.queueDiscType + ")");
+    anim->UpdateNodeColor(R2, 230, 126, 34);                     // Orange router
+
+    std::cout << "NetAnim XML trace enabled: " << animFile << std::endl;
+  }
+
+  // -------------------------------------------------------------------------
   // Run simulation
   // -------------------------------------------------------------------------
   // FlentApplication runs for: startTime(1) + length(60) + 10s cleanup = 71s
   // Stop simulator slightly after to allow StopApplication() to write JSON
   Simulator::Stop(Seconds(params.simTime + 12));  // 60 + 12 = 72s
   Simulator::Run();
+
+  if (anim) {
+    anim.reset();  // Destructor calls StopAnimation() and closes XML cleanly
+  }
 
   // -------------------------------------------------------------------------
   // Post-simulation: Print queue disc statistics (both directions)
@@ -471,6 +516,9 @@ int main(int argc, char* argv[]) {
   Simulator::Destroy();
 
   std::cout << "\nSimulation complete. Flent JSON outputs in: " << outDir << std::endl;
+  if (params.enableNetAnim) {
+    std::cout << "NetAnim XML output: " << animFile << std::endl;
+  }
 
   return 0;
 }
