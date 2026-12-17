@@ -47,6 +47,7 @@
 import json
 import glob
 import os
+import re
 import sys
 import numpy as np
 import pandas as pd
@@ -205,44 +206,32 @@ def parse_flent_json(json_path):
 # =============================================================================
 def parse_all_results(results_dir):
     """Walk results directory and parse all Flent JSON files."""
-    all_results = []
+    by_run_client = {}
 
     # Find all JSON files
     json_files = glob.glob(os.path.join(results_dir, '**', '*.json'), recursive=True)
 
+    file_re = re.compile(r'^flent-([^-]+)-(.+)-client(\d+)-s(?:eed)?(\d+)(?:-run\d+)?\.json$')
+    dir_re = re.compile(r'^([^_]+)_(.+)_s(?:eed)?(\d+)$')
+
     for json_file in json_files:
         try:
-            # Extract parameters from path
             rel_path = os.path.relpath(json_file, results_dir)
             parts = rel_path.split(os.sep)
+            file_name = parts[-1]
 
             qdisc = test = seed = client = None
 
-            # Case 1: Files in subdirectory {QDISC}_{TEST}_s{SEED}/file.json
-            if len(parts) >= 2:
-                dir_name = parts[-2]
-                file_name = parts[-1]
-                dir_parts = dir_name.split('_')
-                if len(dir_parts) >= 3:
-                    qdisc = dir_parts[0]
-                    test = dir_parts[1]
-                    seed = dir_parts[2].replace('s', '')
-            # Case 2: Files directly in results_dir (current scenario)
-            elif len(parts) == 1:
-                file_name = parts[0]
-                # Parse from filename: flent-{QDISC}-{TEST}-client{N}-s{SEED}.json
-                # Remove .json and split by '-'
-                name_parts = file_name.replace('.json', '').split('-')
-                # Expected: ['flent', 'FqCoDel', 'rrul', 'client0', 's1']
-                if len(name_parts) >= 5 and name_parts[0] == 'flent':
-                    qdisc = name_parts[1]
-                    test = name_parts[2]
-                    # client part: 'client0' -> '0'
-                    if name_parts[3].startswith('client'):
-                        client = name_parts[3].replace('client', '')
-                    # seed part: 's1' -> '1'
-                    if name_parts[4].startswith('s'):
-                        seed = name_parts[4].replace('s', '')
+            # Primary: parse from filename (handles underscores in tcp_upload / tcp_download)
+            m_file = file_re.match(file_name)
+            if m_file:
+                qdisc, test, client, seed = m_file.groups()
+
+            # Fallback: parse from parent directory {QDISC}_{TEST}_s{SEED}
+            if (qdisc is None or test is None or seed is None) and len(parts) >= 2:
+                m_dir = dir_re.match(parts[-2])
+                if m_dir:
+                    qdisc, test, seed = m_dir.groups()
 
             if qdisc is None or test is None or seed is None:
                 print(f"Warning: Could not parse parameters from {rel_path}")
@@ -255,11 +244,15 @@ def parse_all_results(results_dir):
             parsed['client'] = client if client is not None else '0'
             parsed['source_file'] = json_file
 
-            all_results.append(parsed)
+            # Deduplicate in case both legacy nested and flat files exist; keep newest
+            dedup_key = (qdisc, test, int(seed), parsed['client'])
+            mtime = os.path.getmtime(json_file)
+            if dedup_key not in by_run_client or mtime >= by_run_client[dedup_key][0]:
+                by_run_client[dedup_key] = (mtime, parsed)
         except Exception as e:
             print(f"Error parsing {json_file}: {e}")
 
-    return all_results
+    return [item[1] for item in by_run_client.values()]
 
 
 # =============================================================================
@@ -547,7 +540,9 @@ def _plot_timeseries_bufferbloat(all_results, output_dir):
                 ax_tp.fill_between(m.index, m.values - s.values, m.values + s.values,
                                    color=QDISC_COLORS.get(q), alpha=0.15)
 
-        ax_tp.axhline(10.0, color='#34495e', linestyle='--', linewidth=1.1, label='Bottleneck capacity (10 Mbps)')
+        cap_mbps = 20.0 if test == 'rrul' else 10.0
+        cap_label = 'Bidirectional capacity (20 Mbps = 10 up + 10 down)' if test == 'rrul' else 'Bottleneck capacity (10 Mbps)'
+        ax_tp.axhline(cap_mbps, color='#34495e', linestyle='--', linewidth=1.1, label=cap_label)
         ax_tp.set_xlabel('Simulation Time (s)')
         ax_tp.set_ylabel('Total TCP Goodput (Mbps)')
         if not has_rtt:
@@ -935,20 +930,21 @@ def main():
                         print(f'  {"std":35s}: ALL ZERO (identical seeds!)')
             print()
 
-    # Link utilization calculation
+    # Link utilization calculation (10 Mbps one-way; 20 Mbps full-duplex for bidirectional rrul)
     print("=" * 60)
-    print("LINK UTILIZATION (throughput / bottleneck_rate)")
+    print("LINK UTILIZATION (throughput / directional_bottleneck_capacity)")
     print("=" * 60)
-    BOTTLENECK_RATE = 10.0  # Mbps
+    ONE_WAY_BOTTLENECK_RATE = 10.0  # Mbps per direction
     for q in qdisc_order:
         for t in test_order:
             sub = run_df[(run_df[qdisc_col] == q) & (run_df[test_col] == t)]
             if len(sub) == 0:
                 continue
             if 'total_tcp_throughput_mbps' in sub.columns:
+                cap_rate = ONE_WAY_BOTTLENECK_RATE * 2.0 if t == 'rrul' else ONE_WAY_BOTTLENECK_RATE
                 mean_throughput = sub['total_tcp_throughput_mbps'].mean()
-                utilization = (mean_throughput / BOTTLENECK_RATE) * 100
-                print(f'{q:12s} {t:14s}: {mean_throughput:6.2f} Mbps  ({utilization:5.1f}% of {BOTTLENECK_RATE} Mbps)')
+                utilization = (mean_throughput / cap_rate) * 100
+                print(f'{q:12s} {t:14s}: {mean_throughput:6.2f} Mbps  ({utilization:5.1f}% of {cap_rate:.1f} Mbps)')
 
     # Print summary table
     print("\n=== Summary (mean ± std across seeds) ===")
